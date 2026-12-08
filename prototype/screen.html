@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>job-scout 工作台</title>
+<style>
+:root{--ink:rgba(0,0,0,.87);--ink2:rgba(0,0,0,.62);--ink3:rgba(0,0,0,.42);
+--line:rgba(60,59,65,.15);--line2:rgba(60,59,65,.07);--blue:#008AFF;--blue-ink:#005AA6;
+--ok:#30A46C;--ok-ink:#1F6B46;--warn:#E8A93D;--warn-ink:#7A5A14;--risk:#E5484D;--risk-ink:#AD402F;
+--sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",ui-sans-serif,system-ui,sans-serif;
+--mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;font:400 14px/1.6 var(--sans);color:var(--ink);
+background:linear-gradient(180deg,rgba(172,205,236,.3),rgba(255,221,185,.24) 88%,#EDF2F7);min-height:100vh}
+h1,h2,h3,p{margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:20px 14px 44px}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap;
+padding-bottom:10px;border-bottom:2px solid rgba(0,0,0,.75)}
+h1{font:600 20px/1.25 var(--sans)}
+.sub{font-size:12.5px;color:var(--ink2);margin-top:3px}
+.meta{font:500 11.5px/1.6 var(--mono);color:var(--ink3);text-align:right}
+.card{background:rgba(255,255,255,.75);border:1px solid rgba(255,255,255,.95);border-radius:13px;
+padding:14px;margin-top:12px;box-shadow:0 8px 20px rgba(73,96,120,.07)}
+.card>h2{font:600 14px/1.4 var(--sans);margin-bottom:9px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.card>h2 small{font:400 12px/1.4 var(--sans);color:var(--ink3);margin-left:auto}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.controls{display:grid;gap:8px 14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr))}
+.ctl{display:flex;flex-direction:column;gap:2px}
+.ctl label{font-size:12px;color:var(--ink2);display:flex;justify-content:space-between}
+.ctl label b{font:600 12px var(--mono);color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--blue)}
+input[type=number],input[type=text],select,textarea{font:400 13px var(--sans);padding:5px 7px;
+border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--ink);width:100%}
+textarea{font:400 12px/1.5 var(--mono);min-height:88px;resize:vertical}
+button{font:500 13px var(--sans);padding:6px 13px;border-radius:999px;border:1px solid rgba(0,0,0,.12);
+background:#fff;color:var(--ink);cursor:pointer}
+button:hover{background:rgba(255,255,255,.92)}
+button.primary{background:rgba(0,0,0,.82);color:#fff;border-color:rgba(0,0,0,.82)}
+button.mini{padding:3px 9px;font-size:12px}
+.banner{margin-top:9px;padding:8px 11px;border-radius:9px;font-size:12.5px;line-height:1.55;
+border-left:3px solid var(--blue);background:rgba(255,255,255,.72);color:var(--ink2)}
+.banner.ok{border-left-color:var(--ok)}.banner.warn{border-left-color:var(--warn)}
+.banner.risk{border-left-color:var(--risk);color:var(--risk-ink);font-weight:500}
+.tw{overflow:auto;border:1px solid var(--line);border-radius:9px;background:rgba(255,255,255,.55);max-height:62vh}
+table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:1040px}
+th{position:sticky;top:0;z-index:2;text-align:left;font-weight:600;padding:8px 8px;
+background:#F7FAFC;border-bottom:1px solid var(--line);font-size:12px;white-space:nowrap}
+td{padding:6px 8px;border-bottom:1px solid var(--line2);border-right:1px solid var(--line2);vertical-align:middle}
+th:last-child,td:last-child{border-right:0}
+tbody tr:last-child td{border-bottom:0}
+tbody tr.a{background:rgba(48,164,108,.07)}tbody tr.b{background:rgba(255,197,61,.07)}
+tbody tr:hover{background:rgba(0,138,255,.06)}
+.rk{font:600 14px/1 var(--mono);color:var(--ink3);text-align:center;width:34px}
+.co{font-weight:600;line-height:1.35}
+.tt{font-size:12px;color:var(--ink2);line-height:1.35;margin-top:1px}
+.tt a{color:var(--blue-ink);text-decoration:none;border-bottom:1px solid rgba(0,138,255,.3)}
+.score{font:600 15px/1 var(--mono);text-align:right;width:58px}
+.d{width:52px}
+.d input{width:44px;text-align:center;padding:3px 2px;font:600 12.5px var(--mono)}
+.act{width:76px}
+.act select{padding:3px 4px;font:600 12.5px var(--sans)}
+.gap{font-size:11.5px;color:var(--ink2);max-width:210px;line-height:1.4}
+.pill{display:inline-flex;align-items:center;font:600 11.5px/1.4 var(--sans);padding:2px 8px;border-radius:999px}
+.pill.A{background:rgba(48,164,108,.16);color:var(--ok-ink)}
+.pill.B{background:rgba(255,197,61,.22);color:var(--warn-ink)}
+.pill.C{background:rgba(0,0,0,.07);color:var(--ink3)}
+.src{font:500 11px var(--mono);color:var(--ink3)}
+.recipe{display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.rc{border:1px solid var(--line);border-radius:9px;padding:9px 10px;background:rgba(255,255,255,.6)}
+.rc h4{font:600 12.5px/1.4 var(--sans);margin:0 0 4px}
+.rc p{font:400 11.5px/1.5 var(--mono);color:var(--ink2);word-break:break-all}
+.rc .tag{display:inline-block;font:600 10.5px/1.4 var(--mono);padding:1px 6px;border-radius:5px;margin-left:5px}
+.tag.ok{background:rgba(48,164,108,.15);color:var(--ok-ink)}
+.tag.na{background:rgba(0,0,0,.07);color:var(--ink3)}
+.tag.part{background:rgba(255,197,61,.2);color:var(--warn-ink)}
+footer{margin-top:16px;font-size:11.5px;color:var(--ink3);line-height:1.7}
+code{font:400 11.5px var(--mono);background:rgba(0,0,0,.05);border-radius:4px;padding:1px 4px}
+label.f{font-size:12px;color:var(--ink2);display:inline-flex;align-items:center;gap:4px}
+@media print{.controls,button,.card:nth-child(1),.card:nth-child(2){display:none}body{background:#fff}.tw{max-height:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div>
+    <h1>job-scout 工作台</h1>
+    <p class="sub">采集模板 → 判四维 → 排位次 → 出 CSV。数据存本机 localStorage，不联网、不上传。</p>
+  </div>
+  <div class="meta">v0.3 · 2026-12-03<br><span id="cnt"></span></div>
+</header>
+
+<section class="card">
+  <h2>① 采集台<small>已验证可直接用；POST-only 的走平台代理</small></h2>
+  <div class="recipe">
+    <div class="rc"><h4>智联 · 公司页（最强）<span class="tag ok">已验证</span></h4>
+      <p>https://m.zhaopin.com/company/jobs-&lt;公司编号&gt;/</p>
+      <p style="color:var(--ink3)">一次列出全部在招岗位编号；岗位名缺，靠编号开详情补</p></div>
+    <div class="rc"><h4>智联 · 详情页（L1 证据）<span class="tag ok">已验证</span></h4>
+      <p>https://m.zhaopin.com/jobs/&lt;编号&gt;.htm</p>
+      <p style="color:var(--ink3)">免登录，含薪资/学历/年限/职责/要求</p></div>
+    <div class="rc"><h4>猎聘 · 公司职位页<span class="tag ok">已验证</span></h4>
+      <p>https://www.liepin.com/company-jobs/&lt;公司ID&gt;/</p>
+      <p style="color:var(--ink3)">需先有公司ID（从任意详情页可拿到）</p></div>
+    <div class="rc"><h4>猎聘 · 详情页<span class="tag ok">已验证</span></h4>
+      <p>https://www.liepin.com/job/&lt;id&gt;.shtml</p>
+      <p style="color:var(--ink3)">必须 www；m. 会 302</p></div>
+    <div class="rc"><h4>推荐位扩面（本轮主力）<span class="tag ok">已验证</span></h4>
+      <p>任意详情页底部「猜你喜欢 / 相似职位」</p>
+      <p style="color:var(--ink3)">一次 10–14 条同城同品类；本轮 13 条里 10 条来源</p></div>
+    <div class="rc"><h4>腾讯社招 API<span class="tag ok">已验证</span></h4>
+      <p>careers.tencent.com/tencentcareer/api/post/Query?keyword=&lt;宽词&gt;&amp;pageIndex=1</p>
+      <p style="color:var(--ink3)">必须宽词：采购有 21 条，生鲜采购 0 条</p></div>
+    <div class="rc"><h4>阿里 / 字节 / 网易 / 美团<span class="tag part">只吃 POST</span></h4>
+      <p>阿里 GET → 405</p>
+      <p style="color:var(--ink3)">暂用猎聘/智联代理同公司岗位；脚本阶段再打 POST</p></div>
+    <div class="rc"><h4>BOSS<span class="tag na">需登录态</span></h4>
+      <p>wapi → code:37</p>
+      <p style="color:var(--ink3)">只在设备侧用于「聊」，不用于扫</p></div>
+    <div class="rc"><h4>猎聘 SEO 落地页<span class="tag na">不可拼</span></h4>
+      <p>/city-hz/zp&lt;关键词&gt;/ → 404</p>
+      <p style="color:var(--ink3)">后缀是随机 slug，只能从站内链接取</p></div>
+  </div>
+  <div class="row" style="margin-top:9px">
+    <input type="text" id="kw" placeholder="关键词（如 品类运营 / 采销 / 招商采购）" style="max-width:320px">
+    <button class="mini" onclick="mkUrl()">生成搜索 URL</button>
+    <span id="gen" style="font:400 11.5px/1.5 var(--mono);color:var(--ink3);word-break:break-all"></span>
+  </div>
+</section>
+
+<section class="card">
+  <h2>② 判分台<small>直接改格里的分数与可投性，自动存</small></h2>
+  <div class="controls">
+    <div class="ctl"><label>操盘权 <b id="v-control">40</b></label><input type="range" id="w-control" min="0" max="60" value="40"></div>
+    <div class="ctl"><label>平台撮合 <b id="v-matching">20</b></label><input type="range" id="w-matching" min="0" max="60" value="20"></div>
+    <div class="ctl"><label>AI 落工作流 <b id="v-ai">20</b></label><input type="range" id="w-ai" min="0" max="60" value="20"></div>
+    <div class="ctl"><label>品类贴合 <b id="v-cat">20</b></label><input type="range" id="w-cat" min="0" max="60" value="20"></div>
+    <div class="ctl"><label>排序规则</label>
+      <select id="rule"><option value="act">A 优先（分层再排）</option><option value="score">纯分数</option></select></div>
+    <div class="ctl"><label>A 级下限</label><input type="number" id="amin" value="3" min="0" max="10"></div>
+    <div class="ctl"><label>过滤</label><input type="text" id="filter" placeholder="公司/岗位/城市关键词"></div>
+    <div class="ctl"><label>只看</label>
+      <select id="only"><option value="">全部</option><option value="A">A 级</option><option value="B">B 级</option><option value="hz">杭州</option></select></div>
+  </div>
+  <div class="banner" id="verdict"></div>
+  <div class="tw" style="margin-top:9px">
+    <table>
+      <thead><tr>
+        <th>位次</th><th>公司 / 岗位</th><th>城市</th><th>薪资</th><th>年限·学历</th>
+        <th>操</th><th>撮</th><th>AI</th><th>品</th><th style="text-align:right">总分</th><th>可投</th><th>卡点</th><th></th>
+      </tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+  <div class="row" style="margin-top:10px">
+    <button class="primary" onclick="exportCSV()">导出 CSV（台账用）</button>
+    <button onclick="exportJSON()">导出 JSON</button>
+    <button onclick="resetW()">恢复默认权重</button>
+    <button onclick="resetData()">恢复示例数据</button>
+    <span style="font-size:11.5px;color:var(--ink3)">删行＝从清单移除，不删原始记录</span>
+  </div>
+</section>
+
+<section class="card">
+  <h2>③ 导入<small>粘贴抓取结果 JSON，或覆盖现有数据</small></h2>
+  <textarea id="io" placeholder='[{"co":"公司","ti":"岗位","city":"杭州","sal":"15-20k","se":"3-5年","edu":"本科","url":"https://...","src":"智联","d":{"control":3,"matching":3,"ai":0,"cat":4},"act":"B","gap":"..."}]'></textarea>
+  <div class="row" style="margin-top:8px">
+    <button class="primary" onclick="importJSON(false)">追加导入</button>
+    <button onclick="importJSON(true)">覆盖导入</button>
+    <span id="impmsg" style="font-size:12px;color:var(--ink3)"></span>
+  </div>
+</section>
+
+<footer>
+  数据键 <code>jobscout.screen.v1</code>（本机浏览器）。清空：<code>localStorage.removeItem('jobscout.screen.v1')</code>。<br>
+  判分锚点见 <code>references/scoring.md</code>；可投性由门槛 severity 决定（hard→C），<b>不随权重变化</b>。<br>
+  本工作台只做判分与排序，不做抓取——抓取按上方模板手工/脚本执行，再贴进③。
+</footer>
+</div>
+
+<script>
+const KEY="jobscout.screen.v1";
+const SEED=[
+{co:"示例公司A",ti:"品类运营专家",city:"某市 某区",sal:"20-30k",se:"5-8年",edu:"本科",url:"",src:"示例",d:{control:4,matching:5,ai:0,cat:4},act:"A",gap:"convertible：无「品类运营」职衔但流程跑过"},
+{co:"示例公司B",ti:"生鲜采购主管",city:"某市",sal:"10-15k·13薪",se:"5年以上",edu:"大专",url:"",src:"示例",d:{control:3,matching:3,ai:0,cat:5},act:"A",gap:"convertible：品类偏商超"},
+{co:"示例公司C",ti:"供应链数据分析",city:"某市",sal:"面议",se:"3-5年",edu:"本科",url:"",src:"示例",d:{control:2,matching:2,ai:4,cat:2},act:"B",gap:"需补：SQL 深度"},
+{co:"示例公司D",ti:"采购总监",city:"某市",sal:"40-60k",se:"10年以上",edu:"本科",url:"",src:"示例",d:{control:5,matching:4,ai:0,cat:4},act:"C",gap:"hard：需带团队 30 人以上"}
+];
+const RANK={A:0,B:1,C:2};
+let S=load();
+const $=id=>document.getElementById(id);
+function load(){
+  try{const r=localStorage.getItem(KEY);if(r)return JSON.parse(r);}catch(e){}
+  return {jobs:SEED.map(x=>JSON.parse(JSON.stringify(x))),W:{control:40,matching:20,ai:20,cat:20},rule:"act",amin:3};
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+const score=j=>Math.round((j.d.control/5*S.W.control+j.d.matching/5*S.W.matching+j.d.ai/5*S.W.ai+j.d.cat/5*S.W.cat)*10)/10;
+function salMid(s){const m=s.match(/([\d.]+)\s*-\s*([\d.]+)/);if(m)return(+m[1]+ +m[2])/2*1000;
+ if(/面议/.test(s))return 0;const k=s.match(/([\d]+)/);return k?+k[1]*1000:0;}
+function tie(a,b){const ha=/杭州/.test(a.city)?0:1,hb=/杭州/.test(b.city)?0:1;
+ return ha-hb||salMid(b.sal)-salMid(a.sal);}
+function cmp(a,b){
+ if(S.rule==="act"){const d=RANK[a.act]-RANK[b.act];if(d)return d;}
+ const s=score(b)-score(a);if(Math.abs(s)>0.05)return s;return tie(a,b);}
+function visible(){
+ const q=($("filter").value||"").trim().toLowerCase(), only=$("only").value;
+ return S.jobs.filter(j=>{
+   if(only==="hz"&&!/杭州/.test(j.city))return false;
+   if((only==="A"||only==="B")&&j.act!==only)return false;
+   if(q&&!((j.co+j.ti+j.city+(j.gap||"")).toLowerCase().includes(q)))return false;
+   return true;
+ }).sort(cmp);
+}
+function render(){
+  const list=visible();
+  $("rows").innerHTML=list.map((j,i)=>{
+    const idx=S.jobs.indexOf(j);
+    return `<tr class="${(j.act||"C").toLowerCase()}">
+      <td class="rk">${i+1}</td>
+      <td><div class="co">${esc(j.co)}</div>
+        <div class="tt">${j.url?`<a href="${esc(j.url)}" target="_blank" rel="noopener">${esc(j.ti)}</a>`:esc(j.ti)}
+        <span class="src"> · ${esc(j.src||"")}</span></div></td>
+      <td>${esc(j.city)}</td><td>${esc(j.sal)}</td>
+      <td>${esc(j.se)}<br><span style="color:var(--ink3)">${esc(j.edu)}</span></td>
+      ${["control","matching","ai","cat"].map(k=>`<td class="d"><input type="number" min="0" max="5" value="${j.d[k]}" data-i="${idx}" data-k="${k}"></td>`).join("")}
+      <td class="score">${score(j).toFixed(1)}</td>
+      <td class="act"><select data-i="${idx}" data-act="1">
+        ${["A","B","C"].map(a=>`<option value="${a}"${j.act===a?" selected":""}>${a}</option>`).join("")}</select></td>
+      <td class="gap">${esc(j.gap||"")}</td>
+      <td><button class="mini" onclick="del(${idx})">删</button></td>
+    </tr>`;}).join("");
+  $("cnt").textContent=`${S.jobs.length} 条 · A ${S.jobs.filter(j=>j.act==="A").length} / B ${S.jobs.filter(j=>j.act==="B").length} / C ${S.jobs.filter(j=>j.act==="C").length}`;
+  const sum=S.W.control+S.W.matching+S.W.ai+S.W.cat;
+  const a=S.jobs.filter(j=>j.act==="A").length,min=+S.amin||0,v=$("verdict");
+  if(a>=min){v.className="banner ok";
+    v.innerHTML=`A 级 <b>${a}</b> 条 ≥ 下限 ${min}。当前规则：<b>${S.rule==="act"?"A 优先分层":"纯分数"}</b>${S.rule==="score"?"——注意 C 级会因操盘权得分高而霸占前排":""}。权重合计 ${sum}。`;}
+  else{v.className="banner risk";
+    v.innerHTML=`A 级仅 <b>${a}</b> 条 &lt; 下限 ${min}：按口径<b>少推不凑数</b>，换词或转公司页反查。`;}
+  // 绑定编辑
+  document.querySelectorAll("#rows input[type=number]").forEach(el=>{
+    el.addEventListener("change",()=>{const j=S.jobs[+el.dataset.i];
+      j.d[el.dataset.k]=Math.max(0,Math.min(5,+el.value||0));save();render();});
+  });
+  document.querySelectorAll("#rows select[data-act]").forEach(el=>{
+    el.addEventListener("change",()=>{S.jobs[+el.dataset.i].act=el.value;save();render();});
+  });
+}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+function del(i){S.jobs.splice(i,1);save();render();}
+["w-control","w-matching","w-ai","w-cat"].forEach(id=>{
+  $(id).value=S.W[id.slice(2)];
+  $(id).addEventListener("input",()=>{
+    S.W[id.slice(2)]=+$(id).value;
+    $("v-"+id.slice(2)).textContent=S.W[id.slice(2)];
+    save();render();
+  });
+  $("v-"+id.slice(2)).textContent=S.W[id.slice(2)];
+});
+$("rule").value=S.rule;$("amin").value=S.amin;
+$("rule").addEventListener("change",()=>{S.rule=$("rule").value;save();render();});
+$("amin").addEventListener("input",()=>{S.amin=+$("amin").value||0;save();render();});
+$("filter").addEventListener("input",render);
+$("only").addEventListener("change",render);
+function resetW(){S.W={control:40,matching:20,ai:20,cat:20};
+ ["control","matching","ai","cat"].forEach(k=>{$("w-"+k).value=S.W[k];$("v-"+k).textContent=S.W[k];});
+ save();render();}
+function resetData(){if(!confirm("恢复 12 条示例数据？当前编辑将丢失"))return;
+ S.jobs=SEED.map(x=>JSON.parse(JSON.stringify(x)));save();render();}
+function exportCSV(){
+  const list=visible();
+  const head=["位次","公司","岗位","城市","薪资","年限","学历","来源","可投性","总分","操盘","撮合","AI","品类","卡点","URL"];
+  const rows=list.map((j,i)=>[i+1,j.co,j.ti,j.city,j.sal,j.se,j.edu,j.src||"",j.act,score(j).toFixed(1),
+    j.d.control,j.d.matching,j.d.ai,j.d.cat,j.gap||"",j.url||""]);
+  dl([head,...rows].map(r=>r.map(x=>`"${String(x).replace(/"/g,'""')}"`).join(",")).join("\n"),
+     "shortlist-"+today()+".csv","text/csv;charset=utf-8");
+}
+function exportJSON(){
+  dl(JSON.stringify({generated_at:today(),jobs:visible()},null,2),"jobs-"+today()+".json","application/json");
+}
+function dl(txt,name,type){
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([type.includes("csv")?"\ufeff"+txt:txt],{type}));
+  a.download=name;a.click();URL.revokeObjectURL(a.href);
+}
+function today(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function importJSON(over){
+  const t=$("io").value.trim();if(!t){$("impmsg").textContent="先粘贴 JSON";return;}
+  let arr;try{arr=JSON.parse(t);}catch(e){$("impmsg").textContent="JSON 解析失败："+e.message;return;}
+  if(!Array.isArray(arr)&&Array.isArray(arr.jobs))arr=arr.jobs;
+  if(!Array.isArray(arr)){$("impmsg").textContent="需要数组，或 {jobs:[...]}";return;}
+  const norm=arr.map(x=>({co:x.co||x.company||"",ti:x.ti||x.title||"",city:x.city||"",sal:x.sal||x.salary||"",
+    se:x.se||x.years||"",edu:x.edu||"",url:x.url||"",src:x.src||x.source||"",
+    d:{control:+(x.d&&x.d.control)||0,matching:+(x.d&&x.d.matching)||0,
+       ai:+(x.d&&x.d.ai)||0,cat:+(x.d&&x.d.cat)||0},
+    act:(x.act||"C").toUpperCase(),gap:x.gap||""}));
+  if(over)S.jobs=norm;else S.jobs=S.jobs.concat(norm);
+  save();render();$("impmsg").textContent=`导入 ${norm.length} 条（${over?"覆盖":"追加"}）`;
+}
+function mkUrl(){
+  const k=encodeURIComponent($("kw").value.trim()||"品类运营");
+  $("gen").innerHTML=`手动检索（复制到浏览器/搜索）：<br>
+   智联 https://m.zhaopin.com/jobs?jl=653&kw=${k}<br>
+   猎聘 https://www.liepin.com/zhaopin/?key=${k}<br>
+   搜索 site:m.zhaopin.com/jobs ${decodeURIComponent(k)} · site:liepin.com/job ${decodeURIComponent(k)}
+   <br><span style="color:var(--ink3)">注：智联移动列表给薪资不给岗位名，拿到编号后开详情页才升 L1。</span>`;
+}
+render();
+</script>
+</body>
+</html>

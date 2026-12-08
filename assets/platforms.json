@@ -1,0 +1,59 @@
+{
+  "_note": "平台公开事实与限制。城市码、区县码、翻页规则属于客观事实，放产品层；跑哪些城市属于画像。",
+  "updated_at": "2026-12-03",
+  "evidence_levels": {
+    "L1": "打开过详情页，有 JD 原文",
+    "L2": "只有列表页的标题、薪资、地点、年限、学历",
+    "L3": "只有搜索页或推荐位的线索",
+    "rule": "搜索摘要与聚合站不算在架证据；L2/L3 不得评 A"
+  },
+  "platforms": {
+    "zhaopin": {
+      "name": "智联招聘",
+      "list_read": "城市码路径直读，页面内嵌 __INITIAL_STATE__，卡片含编号、薪资、发布时刻、JD 摘要",
+      "detail_url": "m.zhaopin.com/jobs/<编号>.htm 或 jobdetail/<编号>.htm",
+      "limits": ["翻页失效（/p2 与 ?page= 均无效）", "每词只回 20 条", "列表 JSON 不含任职要求"],
+      "role": "铺量、捞小城市与县域岗",
+      "id_rule": "同一岗位可能出现 CC…J<数字> 与 CCL…J<数字>，按尾部 J<数字> 主体比对"
+    },
+    "liepin": {
+      "name": "猎聘",
+      "list_read": "JS 渲染，云端读不到；需已登录设备侧 page_snapshot 取 /job/<id>.shtml 链接",
+      "detail_url": "m.liepin.com/job/<id>.shtml（桌面 UA + Referer 可直读）",
+      "limits": ["设备侧连翻约 4 页跳微信扫码登录页", "云端列表页跳验证码", "city-hz 移动端一次 40 条且翻页无效"],
+      "role": "详情页核验与扩面，偶发安全中心需重试 2–3 次"
+    },
+    "boss": {
+      "name": "BOSS 直聘",
+      "list_read": "已登录设备侧 Chrome 可渲染 15–18 张卡片；也可读 wapi 列表 JSON",
+      "detail_url": "/job_detail/<id>.html",
+      "limits": ["列表薪资自定义字体混淆，DOM 里只剩「-K」", "详情连取 5 条触发 code:37，单轮 ≤4 条"],
+      "role": "拿到招聘方直接对话"
+    },
+    "company_pool": {
+      "name": "公司池反查",
+      "list_read": "拿公司名去平台反查在招岗位",
+      "limits": [],
+      "role": "定点，不受关键词上限影响"
+    }
+  },
+  "unavailable": [
+    { "name": "51job", "reason": "JS 空壳" },
+    { "name": "拉勾", "reason": "WAF" },
+    { "name": "脉脉", "reason": "301" },
+    { "name": "中国公共招聘网", "reason": "502" },
+    { "name": "聚合站 / 搜索引擎快照", "reason": "弹验证码，且不能作为在架证据" }
+  ],
+  "city_codes": {
+    "zhaopin": { "全国混排": "jl=489", "杭州": 653, "上海": 538, "北京": 530, "南京": 635, "苏州": 639, "深圳": 765 },
+    "liepin": { "全国混排": "dqs=000" },
+    "note": "县域不换城市码，用「地名当关键词 + cityDistrict 字段硬过滤」"
+  },
+  "county_codes_liepin": {
+    "桐庐": "070020120",
+    "余杭": "070020080",
+    "萧山": "070020070"
+  },
+  "stop_condition": "单轮详情页 ≥ capacity.pages_per_round 且 A 级 ≥ quota.a_level_min → 停扫，不追池子数字",
+  "degrade_policy": "跳登录/验证码时停止刷列表，改推荐位扩面 + 公司池反查，并在当日报告注明哪一侧未取全"
+}

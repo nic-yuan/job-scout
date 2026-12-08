@@ -1,0 +1,57 @@
+{
+  "_note": "脱敏示例画像：虚构人物、同结构、不同值。用途是演示 schema 与自测——如果用它跑出来的清单仍然只推生鲜岗，说明有个人事实被写死进了产品层。",
+  "version": 1,
+  "updated_at": "2026-12-03",
+  "updated_by": "example",
+  "review_by": "2026-12-31",
+  "identity": {
+    "name": "示例-张某",
+    "location": "某新一线城市",
+    "home_base": "某新一线城市·某区",
+    "contact": {},
+    "career_years": 6,
+    "gap_years": 0,
+    "education": [{ "degree": "本科", "major": "市场营销" }],
+    "certificates": [],
+    "resume_variants": [{ "id": "A", "name": "运营管理方向" }],
+    "narrative": "6 年电商运营，做过两轮类目从 0 到 1"
+  },
+  "objective": { "primary": "quality", "note": "不急着入职，优先看类目与权限" },
+  "tracks": [
+    { "id": "main", "name": "电商类目运营", "share": ">=70%", "must": "类目运营、商品运营、活动运营" },
+    { "id": "floor", "name": "品牌方运营", "share": "<=30%", "must": "品牌店铺运营" }
+  ],
+  "categories": {
+    "allow": [
+      { "id": "apparel", "scope": "服饰鞋包", "requirements": "类目运营、选品、动销" },
+      { "id": "beauty", "scope": "美妆个护", "requirements": "类目运营、内容种草" }
+    ],
+    "deny": ["药品", "工业品与 MRO", "汽车零部件"],
+    "judge_by": "purchase_object"
+  },
+  "excluded_job_types": ["纯客服", "纯外呼销售", "仓储一线"],
+  "gates": [
+    { "id": "zero_to_one", "label": "从 0 到 1 搭建类目", "severity": "convertible", "why": "做过两轮，可叙事", "cost_hours": null, "script_id": "s-0to1" },
+    { "id": "big_gmv", "label": "操盘过亿级 GMV", "severity": "hard", "why": "最高做到千万级", "cost_hours": null, "evidence_that_would_flip": "有亿级类目负责人经历" }
+  ],
+  "weights": { "control": 35, "matching": 25, "ai_in_workflow": 10, "category_fit": 30 },
+  "tie_break": ["commute", "salary", "landing_speed"],
+  "capacity": { "hours_per_week": 8, "daily_minutes": 45, "pages_per_round": 8 },
+  "quota": { "push_per_round": 8, "a_level_min": 3, "apply_within_hours": 72, "no_apply_no_next_round": true },
+  "geo": { "city_gate": true, "layers": [{ "tier": "本地", "cities": ["某新一线城市"] }], "rotation": [], "remote_ok": false, "travel_ok": false },
+  "keywords": { "must_run": ["类目运营"], "industry_terms": ["服饰", "美妆"] },
+  "company_pool": [{ "name": "示例公司 A", "reason": "同类目" }],
+  "assets": {
+    "quantified": ["单类目年 GMV 千万级", "活动转化率提升 30%"],
+    "scripts": [
+      { "id": "s-0to1", "gap": "0→1 经验", "one_line": "我做过两轮类目从零到跑通。", "thirty_sec": "第一轮从 0 到月销百万用了 5 个月，第二轮复制方法论缩到 3 个月。" }
+    ],
+    "referrals": []
+  },
+  "metrics_targets": { "a_ratio": 0.3, "apply_rate": 0.3, "interview_rate": 0.1 },
+  "baseline": {},
+  "stop_loss": { "n_drops": 30, "action": "停止加量，做定位复盘" },
+  "output": { "daily_report_dir": "outputs/", "monthly_report_dir": "outputs/monthly/", "weekly": true, "weekend_off": true },
+  "prohibitions": ["不编造业绩", "不替本人投递"],
+  "assumptions": ["每周可投入 8 小时"]
+}

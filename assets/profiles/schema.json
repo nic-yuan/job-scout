@@ -1,0 +1,205 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://job-scout.local/profile-v1.json",
+  "title": "Job Scout Profile v1",
+  "description": "求职画像。产品层 schema，不含任何个人取值。标 x-sensitive 的字段禁止出现在 references/ 与 assets/ 中。",
+  "type": "object",
+  "required": ["version", "identity", "objective", "tracks", "categories", "gates", "weights", "capacity", "quota"],
+  "properties": {
+    "version": { "const": 1 },
+    "updated_at": { "type": "string", "format": "date" },
+    "updated_by": { "type": "string" },
+    "review_by": { "type": "string", "format": "date", "description": "下次口径复核日" },
+
+    "identity": {
+      "type": "object",
+      "required": ["location"],
+      "properties": {
+        "name": { "type": "string", "x-sensitive": true },
+        "location": { "type": "string", "x-sensitive": true },
+        "home_base": { "type": "string", "x-sensitive": true },
+        "contact": { "type": "object", "x-sensitive": true, "additionalProperties": true },
+        "career_years": { "type": "number" },
+        "gap_years": { "type": "number", "x-sensitive": true },
+        "education": { "type": "array", "items": { "type": "object" } },
+        "certificates": { "type": "array", "items": { "type": "string" } },
+        "resume_variants": { "type": "array", "x-sensitive": true, "items": { "type": "object" } },
+        "narrative": { "type": "string", "x-sensitive": true, "description": "一句话职业叙事" }
+      }
+    },
+
+    "objective": {
+      "type": "object",
+      "required": ["primary"],
+      "properties": {
+        "primary": { "enum": ["land_fast", "quality", "salary"] },
+        "note": { "type": "string" }
+      }
+    },
+
+    "tracks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "share"],
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "share": { "type": "string", "description": "名额占比，如 '>=60%'" },
+          "must": { "type": "string" },
+          "boundary": { "type": "string" }
+        }
+      }
+    },
+
+    "categories": {
+      "type": "object",
+      "required": ["allow", "deny"],
+      "properties": {
+        "allow": { "type": "array", "x-sensitive": true, "items": { "type": "object" } },
+        "deny": { "type": "array", "items": { "type": "string" } },
+        "judge_by": { "const": "purchase_object", "description": "按采购对象判品类，不按公司行业" }
+      }
+    },
+
+    "excluded_job_types": { "type": "array", "items": { "type": "string" } },
+
+    "overrides": {
+      "type": "array",
+      "description": "显式例外：允许某类岗位越过 categories.allow 的边界，每条必须写理由与到期日",
+      "items": {
+        "type": "object",
+        "required": ["label", "reason"],
+        "properties": {
+          "label": { "type": "string" },
+          "reason": { "type": "string" },
+          "until": { "type": "string", "format": "date" }
+        }
+      }
+    },
+
+    "gates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "label", "severity"],
+        "properties": {
+          "id": { "type": "string" },
+          "label": { "type": "string" },
+          "severity": { "enum": ["hard", "convertible", "unknown", "none"] },
+          "why": { "type": "string" },
+          "cost_hours": { "type": ["number", "null"] },
+          "list_only": { "type": "boolean" },
+          "evidence_that_would_flip": { "type": "string" },
+          "script_id": { "type": "string", "description": "对应 assets.scripts[].id" }
+        }
+      }
+    },
+
+    "weights": {
+      "type": "object",
+      "description": "合计 100",
+      "additionalProperties": { "type": "number" }
+    },
+
+    "tie_break": {
+      "type": "array",
+      "items": { "enum": ["landing_speed", "commute", "salary", "level", "company_size"] }
+    },
+
+    "capacity": {
+      "type": "object",
+      "properties": {
+        "hours_per_week": { "type": "number" },
+        "daily_minutes": { "type": "number" },
+        "pages_per_round": { "type": "number" },
+        "timebox": { "type": "object", "additionalProperties": { "type": "string" } }
+      }
+    },
+
+    "quota": {
+      "type": "object",
+      "properties": {
+        "push_per_round": { "type": "number" },
+        "a_level_min": { "type": "number" },
+        "apply_within_hours": { "type": "number" },
+        "no_apply_no_next_round": { "type": "boolean" }
+      }
+    },
+
+    "geo": {
+      "type": "object",
+      "x-sensitive": true,
+      "properties": {
+        "city_gate": { "type": "boolean", "description": "是否把城市当门槛" },
+        "layers": { "type": "array", "items": { "type": "object" } },
+        "rotation": { "type": "array", "items": { "type": "object" } },
+        "remote_ok": { "type": "boolean" },
+        "travel_ok": { "type": "boolean" }
+      }
+    },
+
+    "keywords": { "type": "object", "x-sensitive": true, "additionalProperties": true },
+
+    "company_pool": { "type": "array", "x-sensitive": true, "items": { "type": "object" } },
+
+    "assets": {
+      "type": "object",
+      "x-sensitive": true,
+      "properties": {
+        "quantified": { "type": "array", "items": { "type": "string" } },
+        "scripts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "gap", "one_line"],
+            "properties": {
+              "id": { "type": "string" },
+              "gap": { "type": "string" },
+              "one_line": { "type": "string" },
+              "thirty_sec": { "type": "string" }
+            }
+          }
+        },
+        "referrals": { "type": "array", "items": { "type": "object" } }
+      }
+    },
+
+    "metrics_targets": {
+      "type": "object",
+      "properties": {
+        "a_ratio": { "type": "number" },
+        "apply_rate": { "type": "number" },
+        "interview_rate": { "type": "number" }
+      }
+    },
+
+    "baseline": {
+      "type": "object",
+      "description": "接手前的历史数据，不并入新台账",
+      "additionalProperties": true
+    },
+
+    "stop_loss": {
+      "type": "object",
+      "properties": {
+        "n_drops": { "type": "number" },
+        "action": { "type": "string" }
+      }
+    },
+
+    "output": {
+      "type": "object",
+      "properties": {
+        "daily_report_dir": { "type": "string" },
+        "monthly_report_dir": { "type": "string" },
+        "weekly": { "type": "boolean" },
+        "weekend_off": { "type": "boolean" }
+      }
+    },
+
+    "prohibitions": { "type": "array", "items": { "type": "string" } },
+    "assumptions": { "type": "array", "items": { "type": "string" } }
+  }
+}
