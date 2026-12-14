@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>job-scout · 求职方法与能力</title>
+<meta name="description" content="先测转化、再谈覆盖的求职工具：证据分级、可投性判定、止损线，以及产品层与个人画像的分离。">
+<meta property="og:title" content="job-scout · 求职方法与能力">
+<meta property="og:description" content="求职工具的价值不在抓到多少岗，而在敢不敢因为证据不足就说不投。">
+<meta property="og:type" content="article">
+<style>
+/* 基础 tokens（与 editorial.css 兼容，作为兜底） */
+:root{
+  --bg:#fbf9f4; --card:#fffdf9; --card2:#f7f3ea;
+  --text:#1a1714; --muted:#5c554c; --sub:#8c8478;
+  --line:#e3dccf; --line2:#efe9dd;
+  --brand:#9a3412; --brand-soft:#f8ede5; --brand-line:#e6cebf;
+  --cheap:#3f6a3c; --dear:#9a3412;
+  --warn:#92600a; --warn-soft:#fbf3e2; --warn-line:#e8d5ab;
+  --radius:0px;
+  --serif:Georgia,"Times New Roman","Songti SC","SimSun",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Consolas,"Courier New",monospace;
+}
+html[data-theme="dark"]{
+  --bg:#14110e; --card:#1a1613; --card2:#201b17;
+  --text:#ece5dc; --muted:#a89d90; --sub:#7d7367;
+  --line:#332b24; --line2:#271f1a;
+  --brand:#e08b5c; --brand-soft:#2a1a12; --brand-line:#4a2c1c;
+  --cheap:#7ba86f; --dear:#e08b5c;
+  --warn:#e0b35c; --warn-soft:#2a2114; --warn-line:#4a3a17;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:var(--sans); background:var(--bg); color:var(--text);
+  line-height:1.72; -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+
+/* header */
+header{background:var(--bg);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:50}
+.hd{display:flex;align-items:center;justify-content:space-between;height:56px;gap:14px}
+.logo{display:flex;align-items:center;gap:10px;min-width:0}
+.mark{
+  width:30px;height:30px;border:1px solid var(--brand-line);color:var(--brand);
+  display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;
+  font-family:var(--serif);
+}
+.logo h1{font-family:var(--serif);font-size:16px;font-weight:500;letter-spacing:-.2px;white-space:nowrap}
+.logo p{font-size:11px;color:var(--sub);white-space:nowrap}
+.hd-right{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.stamp{font-size:11.5px;color:var(--sub);text-align:right;line-height:1.35}
+.icon-btn{
+  width:32px;height:32px;border:1px solid var(--line);background:transparent;color:var(--muted);
+  cursor:pointer;font-size:14px;line-height:1;
+}
+.icon-btn:hover{color:var(--text);border-color:var(--sub)}
+
+/* hero */
+.hero{padding:34px 0 26px;border-bottom:1px solid var(--line)}
+.tagline{
+  display:inline-block;font-size:10.5px;letter-spacing:.08em;color:var(--brand);
+  border:1px solid var(--brand-line);padding:2px 8px;margin-bottom:14px;
+}
+.hero h2{
+  font-family:var(--serif);font-size:32px;font-weight:500;line-height:1.3;
+  letter-spacing:-.4px;max-width:22ch;
+}
+.hero h2 em{font-style:italic;color:var(--brand)}
+.hero .lead{font-size:14px;color:var(--muted);margin-top:14px;max-width:60ch}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:24px;border-top:1px solid var(--line)}
+.kpi{padding:13px 0 0}
+.kpi+.kpi{border-left:1px solid var(--line);padding-left:18px}
+.kpi .k{font-size:10.5px;color:var(--sub);letter-spacing:.05em}
+.kpi .v{font-family:var(--serif);font-size:26px;font-weight:500;letter-spacing:-.5px;line-height:1.25}
+.kpi .s{font-size:10.5px;color:var(--sub)}
+
+/* layout */
+.layout{display:grid;grid-template-columns:224px minmax(0,1fr);gap:46px;padding:32px 0 10px}
+nav.toc{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 100px);overflow:auto;padding-bottom:20px}
+nav.toc .t{font-size:10.5px;color:var(--sub);letter-spacing:.07em;margin-bottom:9px}
+nav.toc a{
+  display:block;font-size:12.5px;color:var(--muted);text-decoration:none;
+  padding:3px 0 3px 10px;border-left:1px solid var(--line2);line-height:1.5;
+}
+nav.toc a:hover{color:var(--brand);border-left-color:var(--brand)}
+nav.toc a.lv3{padding-left:22px;font-size:12px;color:var(--sub)}
+nav.toc a.on{color:var(--brand);border-left-color:var(--brand);font-weight:600}
+
+/* article */
+article{min-width:0;padding-bottom:40px}
+article h1{display:none}
+article h2{
+  font-family:var(--serif);font-size:22px;font-weight:500;letter-spacing:-.2px;
+  margin:38px 0 12px;padding-top:14px;border-top:1px solid var(--line);
+}
+article h2:first-child{margin-top:0;padding-top:0;border-top:none}
+article h3{font-size:15px;font-weight:650;margin:24px 0 8px;letter-spacing:-.1px}
+article h4{font-size:13.5px;font-weight:650;margin:18px 0 6px;color:var(--muted)}
+article p{margin:11px 0;font-size:14px}
+article strong{font-weight:650}
+article em{font-style:italic}
+article a{color:var(--brand);text-decoration:none;border-bottom:1px solid var(--brand-line)}
+article a:hover{border-bottom-color:var(--brand)}
+article ul,article ol{margin:11px 0 11px 22px;font-size:14px}
+article li{margin:4px 0}
+article blockquote{
+  margin:14px 0;padding:10px 16px;border-left:3px solid var(--brand-line);
+  background:var(--card2);color:var(--muted);font-size:13.5px;
+}
+article blockquote p{margin:0}
+article code{
+  font-family:var(--mono);font-size:12.5px;background:var(--card2);
+  padding:1px 5px;border:1px solid var(--line2);
+}
+article pre{
+  background:var(--card2);border:1px solid var(--line2);padding:12px 14px;
+  overflow:auto;margin:14px 0;
+}
+article pre code{border:none;background:none;padding:0;font-size:12.5px;line-height:1.7}
+article hr{border:none;border-top:1px solid var(--line);margin:26px 0}
+article table{
+  width:100%;border-collapse:collapse;margin:16px 0;font-size:12.5px;
+  display:block;overflow-x:auto;white-space:nowrap;
+}
+article thead th{
+  text-align:left;font-weight:650;color:var(--muted);font-size:11px;
+  letter-spacing:.03em;border-bottom:1px solid var(--text);padding:7px 12px 7px 0;
+}
+article tbody td{border-bottom:1px solid var(--line2);padding:7px 12px 7px 0;vertical-align:top}
+article tbody tr:hover{background:var(--card2)}
+
+/* footer */
+.foot{margin-top:40px;padding:18px 0 30px;border-top:1px solid var(--line);font-size:11.5px;color:var(--sub);line-height:1.8}
+.foot b{color:var(--muted);font-weight:600}
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{position:static;max-height:none;border-bottom:1px solid var(--line);margin-bottom:18px}
+  nav.toc .t{margin-top:4px}
+  .hero h2{font-size:24px}
+  .kpis{grid-template-columns:1fr 1fr}
+  .kpi:nth-child(3){border-left:none;padding-left:0}
+  article table{white-space:normal}
+}
+</style>
+<!-- 统一主题：构建时内联 -->
+<style>
+/* ============================================================================
+   Editorial · 全站统一主题（跨项目复用）
+   ----------------------------------------------------------------------------
+   参考：Stripe Press / 严肃财经媒体的数据版式
+   判决：衬线标题 + 暖纸底 + hairline 分隔 + 无框无影 + 砖红唯一强调
+
+   【使用方式】
+     在页面 head 末尾引用：link rel="stylesheet" href="themes/editorial.css"
+     （即排在页面基础 style **之后**，否则布局规则被基础样式覆盖，
+     会出现"配色生效、布局没生效"的半生效现象）
+     构建单文件时由 build_demo.py 内联替换。
+
+   【只改 tokens，不改结构】
+     结构（栅格、卡片布局）在页面基础样式里；本文件负责皮肤与排版。
+     新站点直接抄本文件，不要 fork 出第二份。
+
+   【核心 tokens】
+     底色  --bg #fbf9f4（暖纸）      --card #fffdf9      --card2 #f7f3ea
+     文字  --text #1a1714            --muted #5c554c     --sub #8c8478
+     分隔  --line #e3dccf            --line2 #efe9dd     （全部 1px hairline）
+     强调  --brand #9a3412（砖红）   --brand-soft #f8ede5 --brand-line #e6cebf
+     涨跌  --cheap #3f6a3c           --dear #9a3412
+     字体  --chart-font: Georgia / Times New Roman / Songti SC  ← 图表也跟随
+     形状  --radius: 0px             --shadow: none      （零圆角、零投影）
+
+   【本主题接管的组件】
+     header 底边        .logo h1 / .logo-badge          .hero h2（衬线 27px）
+     .kpis / .kpi       （无框、左 hairline 竖分）       .dist
+     .caliber           （透明底 + 左 3px 砖红）
+     .chip              （下划线条目式，选中砖红下划线）  .search input / .sel
+     .grid / .card      （三栏报纸式，底部 hairline）     .nm（衬线品名）
+     .badge             （透明底 + 1px 描边）            .price .n（衬线数字）
+     .qbars .dot        （圆点刻度，0% 也可见）
+     .tag               （透明底 + 1px 描边）
+     .modal / .mhd / .mkpi / .loc*                      .foot
+
+   【与样式相关的坑】
+     1) 选择器必须写 html[data-theme="light"], html[data-theme="dark"]
+        才有 (0,1,1) 特异性，压得过基础样式的 :root (0,1,0)。
+     2) 主题里的 <link> 若写在基础 <style> 之前，只会生效变量、不生效布局。
+     3) 图表颜色由页面读 CSS 变量（--brand/--line/--sub/--text/--line2），
+        所以换主题不必改 JS；新增图表时也照此办理。
+   ============================================================================ */
+html[data-theme="light"],
+html[data-theme="dark"] {
+  --radius: 0px;
+  --radius-sm: 0px;
+  --shadow: none;
+  --shadow-lg: none;
+  --bg: #fbf9f4;
+  --card: #fffdf9;
+  --card2: #f7f3ea;
+  --text: #1a1714;
+  --muted: #5c554c;
+  --sub: #8c8478;
+  --line: #e3dccf;
+  --line2: #efe9dd;
+  --brand: #9a3412;
+  --brand-soft: #f8ede5;
+  --brand-line: #e6cebf;
+  --cheap: #3f6a3c;
+  --cheap-soft: #eef3ec;
+  --dear: #9a3412;
+  --dear-soft: #f8ede5;
+  --warn: #92600a;
+  --warn-soft: #fbf3e2;
+  --warn-line: #e8d5ab;
+  --chart-font: Georgia, "Times New Roman", "Songti SC", "SimSun", serif;
+}
+
+/* 暗色token 必须单独定义：上面那个 combined 选择器给的是浅色值，
+   若不补这一块，会把浅色强加到 dark 主题上（表现为"点切换没反应"），
+   因为两者特异性相同、主题样式位置更靠后，会压住页面自带的 dark 块。 */
+html[data-theme="dark"] {
+  --bg: #14110e;
+  --card: #1a1613;
+  --card2: #201b17;
+  --text: #ece5dc;
+  --muted: #a89d90;
+  --sub: #7d7367;
+  --line: #332b24;
+  --line2: #271f1a;
+  --brand: #e08b5c;
+  --brand-soft: #2a1a12;
+  --brand-line: #4a2c1c;
+  --cheap: #7ba86f;
+  --cheap-soft: #12210f;
+  --dear: #e08b5c;
+  --dear-soft: #2a1a12;
+  --warn: #e0b35c;
+  --warn-soft: #2a2114;
+  --warn-line: #4a3a17;
+}
+
+body { font-size: 14px; }
+header { background: var(--bg); border-bottom: 1px solid var(--line); }
+.logo h1 { font-family: Georgia, "Times New Roman", "Songti SC", serif; font-size: 17px; font-weight: 500; }
+.logo-badge { background: transparent; color: var(--brand); border: 1px solid var(--brand-line); border-radius: 0; }
+
+.hero { grid-template-columns: 1.45fr .55fr; padding-top: 34px; }
+.hero h2 {
+  font-family: Georgia, "Times New Roman", "Songti SC", serif;
+  font-size: 27px; font-weight: 500; line-height: 1.34; letter-spacing: -.2px;
+}
+.hero h2 em { color: var(--brand); font-style: italic; }
+.hero .lead { font-size: 13.5px; line-height: 1.75; color: var(--muted); max-width: 58ch; }
+
+.kpis { gap: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); margin-top: 22px; }
+.kpi { border: none; border-radius: 0; background: transparent; padding: 14px 0 14px 0; box-shadow: none; }
+.kpi + .kpi { border-left: 1px solid var(--line); padding-left: 18px; }
+.kpi .k { font-size: 11px; letter-spacing: .04em; color: var(--sub); }
+.kpi .v {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 30px; font-weight: 400; letter-spacing: -.5px;
+}
+.kpi .s { font-size: 10.5px; }
+
+.dist { border: 1px solid var(--line); border-radius: 0; background: transparent; box-shadow: none; }
+.dist .t { font-size: 11px; letter-spacing: .04em; }
+
+.caliber { border-radius: 0; background: transparent; border: 1px solid var(--line); border-left: 3px solid var(--brand); color: var(--muted); }
+.caliber.ok { background: transparent; border-color: var(--line); border-left-color: var(--brand); color: var(--muted); }
+.caliber b { color: var(--text); }
+
+.toolbar { background: var(--bg); border-bottom: 1px solid var(--line); }
+.chip { border-radius: 0; border: none; border-bottom: 2px solid transparent; background: transparent; padding: 6px 8px; color: var(--muted); }
+.chip:hover { color: var(--text); border-color: var(--line); }
+.chip.on { background: transparent; border-bottom-color: var(--brand); color: var(--brand); font-weight: 600; }
+.chip .n { opacity: .55; }
+.search input, .sel { border-radius: 0; background: transparent; border: 1px solid var(--line); }
+
+/* 卡片改成报纸式竖列（hairline 分隔），避免四列网格的错位 */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 0 30px;
+  border-top: 1px solid var(--line);
+}
+.card {
+  border: none; border-radius: 0; border-bottom: 1px solid var(--line);
+  background: transparent; box-shadow: none;
+  padding: 17px 0 15px; display: block;
+}
+.card:hover { transform: none; box-shadow: none; background: var(--card2); }
+.card .edge { display: none; }
+.card .top { margin-bottom: 8px; }
+.card .top > .badge {
+  display: inline-block; margin-top: 6px; background: transparent;
+  border: 1px solid currentColor; border-radius: 0; padding: 0 5px; font-size: 9.5px; font-weight: 500;
+}
+.nm { font-family: Georgia, "Times New Roman", "Songti SC", serif; font-size: 17px; font-weight: 500; }
+.meta { font-size: 10.5px; }
+.price { margin-bottom: 2px; }
+.price .n { font-family: Georgia, "Times New Roman", serif; font-size: 22px; font-weight: 400; }
+.act { margin: 8px 0; font-size: 12px; }
+.act .m { font-weight: 700; }
+.qbars { margin: 0; padding: 8px 0 0; border-top: 1px solid var(--line2); gap: 4px; }
+.qb .l { width: 48px; font-size: 10px; }
+.qb .track { height: 2px; }
+.qb .dot { width: 7px; height: 7px; top: -3px; border-radius: 50%; border: none; }
+.tags { margin-top: 8px; justify-content: flex-start; }
+.tag { background: transparent; border: 1px solid var(--line); border-radius: 0; color: var(--sub); font-size: 9px; }
+
+.modal { border-radius: 0; border: 1px solid var(--line); background: var(--bg); }
+.mhd { border-bottom: 1px solid var(--line); background: var(--bg); }
+.mhd h3 { font-family: Georgia, "Times New Roman", serif; font-size: 21px; font-weight: 500; }
+.mkpi div { border-radius: 0; background: transparent; border: none; border-left: 1px solid var(--line); }
+.mkpi div:first-child { border-left: none; }
+.mkpi .v { font-family: Georgia, "Times New Roman", serif; font-size: 21px; font-weight: 400; }
+.locrow input { border-radius: 0; background: transparent; }
+.locrow button { border-radius: 0; }
+.locnote { border-radius: 0; border-left: 3px solid var(--warn); }
+.foot { border-top: 1px solid var(--line); }
+
+@media (max-width: 980px) {
+  .card { grid-template-columns: 1fr; gap: 8px; }
+  .tags { justify-content: flex-start; }
+}
+
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap hd">
+    <div class="logo">
+      <div class="mark">js</div>
+      <div>
+        <h1>job-scout</h1>
+        <p>求职方法与能力</p>
+      </div>
+    </div>
+    <div class="hd-right">
+      <div class="stamp" id="stamp">方法与机制 · v1</div>
+      <button class="icon-btn" id="themeBtn" title="切换深浅色">◐</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <section class="hero">
+    <div class="tagline">方法与机制</div>
+    <h2>抓到多少岗不重要，<em>敢不敢说不投</em>才重要。</h2>
+    <p class="lead">
+      一个「先测转化、再谈覆盖」的求职工具。本文只讲方法与机制：
+      证据怎么分级、可投性怎么判、止损线画在哪，以及产品层与个人画像怎么分离。
+    </p>
+    <div class="kpis">
+      <div class="kpi"><div class="k">找岗路线</div><div class="v">4</div><div class="s">API &gt; 快照 &gt; 索引 &gt; 代理</div></div>
+      <div class="kpi"><div class="k">证据等级</div><div class="v">L1–L3</div><div class="s">L2 以下不得评 A</div></div>
+      <div class="kpi"><div class="k">可投性</div><div class="v">A·B·C</div><div class="s">由门槛 severity 判定</div></div>
+      <div class="kpi"><div class="k">止损线</div><div class="v">30 投</div><div class="s">0 回音即停量复盘</div></div>
+    </div>
+  </section>
+
+  <div class="layout">
+    <nav class="toc" id="toc"><div class="t">目录</div><a href="#sec-1">一、它解决什么问题</a>
+<a href="#sec-2">二、核心取舍：三条不妥协</a>
+<a class="lv3" href="#sec-3">2.1 证据分级 L1 / L2 / L3</a>
+<a class="lv3" href="#sec-4">2.2 可投性 A / B / C 由门槛 severity 判定</a>
+<a class="lv3" href="#sec-5">2.3 覆盖服从于转化</a>
+<a href="#sec-6">三、找岗：四条路线与它们的证据上限</a>
+<a class="lv3" href="#sec-7">3.1 入口体检（先验证再投入）</a>
+<a class="lv3" href="#sec-8">3.2 需要登录态的站：人工存页 + 解析</a>
+<a href="#sec-9">四、判定算法：从门槛到可投性</a>
+<a href="#sec-10">五、打分与排序</a>
+<a class="lv3" href="#sec-11">5.1 四维加权</a>
+<a class="lv3" href="#sec-12">5.2 平手规则</a>
+<a class="lv3" href="#sec-13">5.3 排序位置</a>
+<a href="#sec-14">六、台账与状态机</a>
+<a class="lv3" href="#sec-15">6.1 十六字段</a>
+<a class="lv3" href="#sec-16">6.2 状态流转</a>
+<a class="lv3" href="#sec-17">6.3 跟进节奏</a>
+<a href="#sec-18">七、指标</a>
+<a href="#sec-19">八、止损</a>
+<a href="#sec-20">九、产品层与画像层分离</a>
+<a class="lv3" href="#sec-21">9.1 三层</a>
+<a class="lv3" href="#sec-22">9.2 判定规则</a>
+<a class="lv3" href="#sec-23">9.3 三个可验证的验收项</a>
+<a href="#sec-24">十、诚实边界</a>
+<a href="#sec-25">十一、目录与复用</a>
+<a href="#sec-26">一句话</a></nav>
+    <article id="doc"><h1>job-scout · 方法与能力</h1>
+<blockquote>
+<p>一个「先测转化、再谈覆盖」的求职工具：把岗位从多个来源收进来、按证据分级、按画像打分，再给出可投性分级与筛选结果。
+本文只讲<strong>方法与机制</strong>，不含任何个人画像、简历、抓取结果或公司池——那些留在本地 <code>data/</code>，由 <code>.gitignore</code> 排除。
+判定规则一句话：<strong>把句子里的人名/城市/行业/数字换掉，这句话还成立吗？成立 → 产品；不成立 → 画像。</strong></p>
+</blockquote>
+<hr />
+<h2 id="sec-1">一、它解决什么问题</h2>
+<p>求职工具的通病是&quot;抓了一堆岗位，却不知道投哪个、投了有没有回音&quot;。</p>
+<p>本项目把问题拆成四段，每段只回答一个可验证的问题：</p>
+<table>
+<thead>
+<tr>
+<th>段</th>
+<th>问题</th>
+<th>输出</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>找岗</td>
+<td>这个入口能不能拿到 JD 原文？</td>
+<td>四条路线 + 证据等级</td>
+</tr>
+<tr>
+<td>筛岗</td>
+<td>这条岗位值不值得投？</td>
+<td>门槛判定 → 可投性 A/B/C</td>
+</tr>
+<tr>
+<td>排序</td>
+<td>先投哪个？</td>
+<td>加权分 + 平手规则</td>
+</tr>
+<tr>
+<td>闭环</td>
+<td>投了有没有用？</td>
+<td>台账 + 四项指标 + 止损线</td>
+</tr>
+</tbody>
+</table>
+<p><strong>北极星不是&quot;岗位数&quot;，是&quot;每周约面数&quot;</strong>——因为瓶颈在转化，不在覆盖。</p>
+<hr />
+<h2 id="sec-2">二、核心取舍：三条不妥协</h2>
+<h3 id="sec-3">2.1 证据分级 L1 / L2 / L3</h3>
+<table>
+<thead>
+<tr>
+<th>等级</th>
+<th>定义</th>
+<th>能做什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>L1</strong></td>
+<td>开过详情页，手里有 JD 原文</td>
+<td>可评 A</td>
+</tr>
+<tr>
+<td><strong>L2</strong></td>
+<td>只有列表字段（标题/公司/城市/薪资区间）</td>
+<td><strong>不得评 A</strong></td>
+</tr>
+<tr>
+<td><strong>L3</strong></td>
+<td>只是线索（索引里看到、别人提到）</td>
+<td>只能进候选池</td>
+</tr>
+</tbody>
+</table>
+<p>理由很直白：<strong>没有 JD 原文就无法判断职责边界</strong>，靠标题猜出来的&quot;匹配&quot;是自欺。L2 最多给 B。</p>
+<h3 id="sec-4">2.2 可投性 A / B / C 由门槛 severity 判定</h3>
+<table>
+<thead>
+<tr>
+<th>severity</th>
+<th>含义</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>hard</code></td>
+<td>硬门槛，不满足即不可投（资质、地域、职级等）</td>
+<td><strong>直接 C</strong></td>
+</tr>
+<tr>
+<td><code>soft</code></td>
+<td>软门槛，可解释但会拖转化</td>
+<td>B</td>
+</tr>
+<tr>
+<td><code>none</code></td>
+<td>无门槛冲突</td>
+<td>A</td>
+</tr>
+</tbody>
+</table>
+<p><strong>不拿 B/C 凑数</strong>：一轮里如果 A 级不足，宁可少推，也不把 B 提上来充数——凑数会让&quot;下一轮还要不要继续&quot;的判断失真。</p>
+<h3 id="sec-5">2.3 覆盖服从于转化</h3>
+<p>同一批投递里 <strong>30 投 0 回音</strong>即触发停量复盘，不再扩大覆盖。继续加量的前提是先修转化（画像、话术、投递时段、岗位类型）。</p>
+<hr />
+<h2 id="sec-6">三、找岗：四条路线与它们的证据上限</h2>
+<table>
+<thead>
+<tr>
+<th>路线</th>
+<th>判据</th>
+<th>拿到的证据</th>
+<th>成本</th>
+<th>排序</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>① API</strong></td>
+<td>接口返回 JSON 含岗位数组</td>
+<td>L1（常含 JD 全文）</td>
+<td>写一次，长期复用</td>
+<td><strong>最优</strong></td>
+</tr>
+<tr>
+<td><strong>② 快照</strong></td>
+<td>页面 DOM 里有渲染后的岗位</td>
+<td>L1（有链接）</td>
+<td>人工 1 分钟/屏</td>
+<td>次优</td>
+</tr>
+<tr>
+<td><strong>③ 索引</strong></td>
+<td>搜索引擎收录了详情页</td>
+<td>L2 → 开详情升 L1</td>
+<td>分钟级，滞后 1–5 周</td>
+<td>可用</td>
+</tr>
+<tr>
+<td><strong>④ 代理</strong></td>
+<td>岗位同步到招聘平台</td>
+<td>L1</td>
+<td>低，但滞后、缺岗</td>
+<td>兜底</td>
+</tr>
+</tbody>
+</table>
+<p><strong>排序逻辑：API &gt; 快照 &gt; 索引 &gt; 代理。</strong></p>
+<p>原因不是&quot;技术优雅&quot;，而是<strong>证据完整度</strong>：API 与快照能直接拿到 JD 原文，索引拿到的是二手摘要，代理则是别人筛过一遍的残集。</p>
+<h3 id="sec-7">3.1 入口体检（先验证再投入）</h3>
+<p>写采集脚本前先跑一次体检，只回答三件事：</p>
+<ol>
+<li>列表接口是否返回 JSON 且含岗位数组</li>
+<li>单条是否含 JD 全文（而不是只有标题）</li>
+<li>是否需要登录态 / 风控</li>
+</ol>
+<p><strong>体检不通过就不要写脚本</strong>——这是最常见的浪费：花两天写采集，结果对方返回的是加密字符串。</p>
+<h3 id="sec-8">3.2 需要登录态的站：人工存页 + 解析</h3>
+<p>浏览器打开列表页 → 存「仅 HTML」→ 放进 <code>data/snapshots/</code> → 解析脚本读本地文件。</p>
+<p>这条路线看起来笨，但它把&quot;登录态&quot;和&quot;数据加工&quot;解耦了：登录态由人提供，解析可以反复跑、可复现、可审计。</p>
+<hr />
+<h2 id="sec-9">四、判定算法：从门槛到可投性</h2>
+<pre><code>对每条岗位：
+  读 jd 原文（L1）或列表字段（L2）
+  逐条比对 gates[]：
+    hard 命中任一 → C（立即返回，不再算分）
+    soft 命中       → 标记，最高 B
+    none            → 继续
+  L2 且无 hard 命中 → 最高 B
+  否则 → A
+</code></pre>
+<p><strong>为什么 hard 要立即返回</strong>：避免&quot;分数还行所以放宽一下&quot;的自我说服。硬门槛的意义就是不可协商。</p>
+<hr />
+<h2 id="sec-10">五、打分与排序</h2>
+<h3 id="sec-11">5.1 四维加权</h3>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>匹配度</td>
+<td>职责与既有经验的重合程度</td>
+</tr>
+<tr>
+<td>成长性</td>
+<td>该岗位能不能补上短板</td>
+</tr>
+<tr>
+<td>确定性</td>
+<td>公司/团队/业务的稳定性</td>
+</tr>
+<tr>
+<td>到手</td>
+<td>薪资与通勤等硬收益</td>
+</tr>
+</tbody>
+</table>
+<p>默认权重为 40 / 20 / 20 / 20，<strong>但权重必须来自画像，可被画像覆盖</strong>——这是产品与画像分离的关键测试点。</p>
+<h3 id="sec-12">5.2 平手规则</h3>
+<p>同分时按画像给的顺序决策（例如：入职速度 → 通勤 → 薪资）。平手规则写死在产品里会导致所有人排一样的序，所以它属于画像。</p>
+<h3 id="sec-13">5.3 排序位置</h3>
+<p><strong>先按可投性分层（A 全部排在 B 之前），层内再按加权分。</strong> 不能只按总分排——一个 88 分的 B 依然不该排在 72 分的 A 前面。</p>
+<hr />
+<h2 id="sec-14">六、台账与状态机</h2>
+<h3 id="sec-15">6.1 十六字段</h3>
+<p>岗位标识、来源、证据等级、可投性、加权分、投递时间、渠道、话术版本、对方查看、回复、面试轮次、结果、失败原因、下次跟进日、备注、去重键。</p>
+<p>字段定义留在产品层；<strong>具体取值进台账文件</strong>，台账不进版本库。</p>
+<h3 id="sec-16">6.2 状态流转</h3>
+<p><code>候选 → 已判分 → 已投递 → 已查看 → 已回复 → 面试 → 出结果</code>，任一环节可跳到 <code>放弃</code>，并必须写原因。</p>
+<h3 id="sec-17">6.3 跟进节奏</h3>
+<p>默认 <strong>D+3 / D+7 / D+14</strong> 三次跟进，默认值在产品里，可被画像覆盖。超过 D+14 无回音即标记 <code>沉默</code>，不再占用注意力。</p>
+<hr />
+<h2 id="sec-18">七、指标</h2>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>定义</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>周约面数</td>
+<td>一周内进入面试的岗位数</td>
+<td><strong>北极星</strong></td>
+</tr>
+<tr>
+<td>投递→回复率</td>
+<td>有回复 / 已投递</td>
+<td>判话术与岗位类型</td>
+</tr>
+<tr>
+<td>回复→面试率</td>
+<td>面试 / 有回复</td>
+<td>判简历与匹配度</td>
+</tr>
+<tr>
+<td>单面试成本</td>
+<td>时间投入 / 约面数</td>
+<td>判这条路是否值得继续</td>
+</tr>
+</tbody>
+</table>
+<p><strong>基线必须记在画像里</strong>（历史上跑过多少轮、投了多少、拿到几个约面），否则&quot;这周变好了吗&quot;永远没有参照。</p>
+<hr />
+<h2 id="sec-19">八、止损</h2>
+<table>
+<thead>
+<tr>
+<th>触发</th>
+<th>动作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>同一批 30 投 0 回音</td>
+<td>停量，复盘画像/话术/岗位类型，不扩大覆盖</td>
+</tr>
+<tr>
+<td>连续两批 A 级都为 0</td>
+<td>说明关键词或门槛设定错了，回改画像</td>
+</tr>
+<tr>
+<td>约面率长期低于基线一半</td>
+<td>评估这条路是否继续</td>
+</tr>
+</tbody>
+</table>
+<p>止损线默认值在产品里，阈值可被画像覆盖。</p>
+<hr />
+<h2 id="sec-20">九、产品层与画像层分离</h2>
+<p>这是整个项目最重要的结构决定。</p>
+<h3 id="sec-21">9.1 三层</h3>
+<table>
+<thead>
+<tr>
+<th>层</th>
+<th>内容</th>
+<th>进仓库？</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>产品层</strong> <code>references/ assets/ scripts/ prototype/</code></td>
+<td>方法、机制、字段、平台公开事实、可运行脚本</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><strong>画像层</strong> <code>data/profile.json</code></td>
+<td>身份、偏好、门槛条目、目标池、话术、业绩数字</td>
+<td>❌</td>
+</tr>
+<tr>
+<td><strong>运行数据</strong> <code>data/ledger.csv</code>、<code>data/jobs-*.json</code>、<code>data/snapshots/</code></td>
+<td>台账、抓取结果、页面快照</td>
+<td>❌</td>
+</tr>
+</tbody>
+</table>
+<h3 id="sec-22">9.2 判定规则</h3>
+<p>把一句话里的人名、城市、行业、数字换掉：</p>
+<ul>
+<li>还成立 → <strong>产品层</strong>（这是方法论）</li>
+<li>不成立 → <strong>画像层</strong>（这是你的个人事实）</li>
+</ul>
+<p>举例：「行业不设门槛 ≠ 资质可以忽略」是方法；「不投 KA、不投平台采购、不投电商全盘」是画像。</p>
+<h3 id="sec-23">9.3 三个可验证的验收项</h3>
+<ol>
+<li><strong>产品层无个人事实</strong>：在 <code>references/</code> <code>assets/</code> 里搜姓名、手机、公司名、业绩数字，应全部 0 命中。</li>
+<li><strong>换画像仍能跑</strong>：把画像换成 <code>assets/profiles/example-other-industry.json</code>（一个服饰/美妆方向的示例画像），按 runbook 走一遍，输出应变成服饰/美妆类目岗。若仍只推生鲜，说明有个人事实写死进了产品层。</li>
+<li><strong>画像能覆盖每个默认值</strong>：配额、时间盒、止损阈值、指标目标、平手规则、权重这六处，具体数值只允许出现在画像里。</li>
+</ol>
+<hr />
+<h2 id="sec-24">十、诚实边界</h2>
+<table>
+<thead>
+<tr>
+<th>边界</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>&quot;仍在招&quot;不保证</strong></td>
+<td>数据真实性的口径是「链接有效 + 条数与页面自报一致 + JD 在返回体里」，<strong>不含&quot;仍在招&quot;</strong>。投递前必须重新打开确认</td>
+</tr>
+<tr>
+<td>平台限制会变</td>
+<td>平台入口、风控、字段都在变，<code>assets/platforms.json</code> 是快照，不是承诺</td>
+</tr>
+<tr>
+<td>索引路线有滞后</td>
+<td>搜索引擎收录滞后 1–5 周，用于发现而不是用于抢首投</td>
+</tr>
+<tr>
+<td>代理路线会缺岗</td>
+<td>同步平台通常只覆盖一部分雇主</td>
+</tr>
+<tr>
+<td>打分是排序工具</td>
+<td>分数不代表&quot;你能不能胜任&quot;，只代表&quot;在这个画像下该先投哪个&quot;</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="sec-25">十一、目录与复用</h2>
+<pre><code>references/     方法：找岗、筛选、打分、台账、指标、能力矩阵
+assets/         公开事实与 schema：平台限制、入口注册表、画像 schema、示例画像
+scripts/        可运行脚本：入口体检、快照解析、采集、归档
+prototype/      单页工作台（screen.html）：就地判分、排序、导入导出
+</code></pre>
+<p><strong>复用方式</strong>：<code>references/</code> 直接读；<code>scripts/</code> 里体检与快照解析是通用的；<code>prototype/screen.html</code> 可以脱离本仓库单独打开用（导入自己的台账 CSV）。</p>
+<p>想复现数据：按 <code>references/</code> 里的找岗方法自己跑一遍，或用 <code>assets/profiles/example-other-industry.json</code> 当画像自测。</p>
+<hr />
+<h2 id="sec-26">一句话</h2>
+<p><strong>求职工具的价值不在&quot;抓到多少岗&quot;，而在&quot;敢不敢因为证据不足就说不投&quot;。</strong></p>
+</article>
+  </div>
+
+  <div class="foot">
+    <div><b>来源</b>：本仓库 <code>references/</code>、<code>assets/</code>、<code>prototype/</code> 的方法与机制，整理成一篇可读说明。</div>
+    <div><b>不含什么</b>：个人画像、简历、话术、抓取结果、页面快照、目标公司池——全部留在本地 <code>data/</code>，由 <code>.gitignore</code> 排除。判定规则：把人名/城市/行业/数字换掉，这句话还成立就是方法，不成立就是个人事实。</div>
+    <div><b>诚实边界</b>：数据真实性口径是「链接有效 + 条数与页面自报一致 + JD 在返回体里」，<b>不含"仍在招"</b>。投递前必须重新打开确认。</div>
+  </div>
+</div>
+
+<script>
+/* 主题 */
+(function () {
+  var saved = null;
+  try { saved = localStorage.getItem('station-theme'); } catch (e) {}
+  if (!saved) saved = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', saved);
+})();
+document.getElementById('themeBtn').onclick = function () {
+  var cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', cur);
+  try { localStorage.setItem('station-theme', cur); } catch (e) {}
+};
+
+/* 当前小节高亮 */
+(function () {
+  var links = [].slice.call(document.querySelectorAll('nav.toc a'));
+  if (!links.length || !('IntersectionObserver' in window)) return;
+  var map = {};
+  links.forEach(function (a) { map[a.getAttribute('href').slice(1)] = a; });
+  var obs = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (!en.isIntersecting) return;
+      links.forEach(function (a) { a.classList.remove('on'); });
+      var a = map[en.target.id];
+      if (a) a.classList.add('on');
+    });
+  }, { rootMargin: '-70px 0px -70% 0px' });
+  document.querySelectorAll('article h2,article h3').forEach(function (h) { obs.observe(h); });
+})();
+</script>
+</body>
+</html>
